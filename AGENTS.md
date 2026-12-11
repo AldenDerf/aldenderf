@@ -62,15 +62,25 @@ Use the following commands to develop, test, and build the project:
 
 ---
 
-## Git Workflow & Automatic Commits
+## Task Scope & Verification
 
-- **Commit After Success**: After completing a task, feature, or bug fix successfully, the agent should automatically stage and commit the changes.
-- **Conventional Commits**: Commit messages must follow the conventional commit format:
-  - `feat: ...` for new features
-  - `fix: ...` for bug fixes
-  - `chore: ...` for build task changes or configuration updates
-  - `docs: ...` for documentation changes
-- **Workflow Step**: Make sure to check that the build (`pnpm run build`) succeeds before committing any changes.
+- Use the Trello card for scope and acceptance criteria. Inspect existing code first; reuse components, patterns, and design tokens. Keep unrelated changes out of the diff.
+- For code changes, run lint and build and test the affected flow through its actual entry point. For UI changes, also check the affected desktop and mobile layouts, keyboard interaction, and relevant loading/error states. Report exactly what passed or could not be verified.
+- Report the diff and verification results before staging or committing. Do not stage, commit, push, or merge without the owner's approval for that action.
+
+## Database, Secrets & Admin Boundaries
+
+- Use an isolated Neon development database for local work. Before any migration, verify the target matches the intended development project/branch/database in Neon without exposing credentials. A successful connection test alone does not verify branch identity.
+- Never print or commit credentials, connection strings, or real environment files. Use placeholders in examples. Keep database access and secrets server-side.
+- Do not touch production databases or deployment settings during development. Treat any production migration or deployment as a separate, explicitly approved task.
+- Authorize every admin write on the server and validate its input. Do not change or remove the current login during database setup. Keep database-backed admin writes disabled on the public site until the replacement security checks pass.
+
+## Git Workflow
+
+1. **Branch per feature.** Inspect the worktree and start each feature on a dedicated branch from an up-to-date main (for example, feat/portfolio-projects). Do not implement features directly on main or overwrite existing uncommitted work.
+2. **Review and test.** Stage only task-related files after the owner reviews the diff and verification results and approves the commit. Use Conventional Commits (feat:, fix:, docs:, chore:). Open a pull request when authorized.
+3. **Squash and merge.** After required checks and affected-flow tests pass, and the owner approves the merge, squash and merge the pull request into main. Do not merge a feature that still has unverified required checks.
+4. **Clean up locally.** Once GitHub confirms the squash merge, switch to main and fast-forward it from origin. Delete the local feature branch only after confirming it has no work beyond what the merged PR covered and isn't checked out in another worktree. A squash merge can make normal deletion refuse; if you cannot verify cleanup is safe, stop and report instead of forcing it. Leave remote branch deletion unchanged unless separately authorized.
 
 ---
 
@@ -79,6 +89,6 @@ Use the following commands to develop, test, and build the project:
 - **Maintain Roadmap**: Whenever you implement a new feature, fix a bug, or add a configuration:
   1. Update `ROADMAP.md` by checking off the completed task.
   2. Add a short entry describing the change in the **Change Log & Progress Ledger** section of `ROADMAP.md`.
-  3. Ensure these updates are committed along with the code changes.
+  3. Include relevant roadmap updates in the same reviewed change; never record an unverified task as complete.
 
 
