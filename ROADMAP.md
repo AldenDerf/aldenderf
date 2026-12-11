@@ -18,7 +18,9 @@ This document tracks the features, progress, and upcoming tasks of the **aldende
 - [x] Configure class-based dark mode (`darkMode: 'class'`) using a clean Zinc palette (handled via `@custom-variant dark` in globals.css for Tailwind v4).
 - [x] Create a global layout file, a `ThemeProvider` component to eliminate layout flashes, and a minimalist Header component containing a functional Sun/Moon light/dark mode toggle.
 
-### TASK 2: DATABASE ARCHITECTURE (PRISMA & SUPABASE)
+### TASK 2: DATABASE ARCHITECTURE (PRISMA & NEON)
+- [x] Add `pnpm db:check` for a read-only Neon connection test using `.env` / `.env.local`, automatic local psql discovery, and credential-safe diagnostics.
+- [ ] Confirm a successful development Neon `SELECT 1` from the owner's terminal before migrations.
 - [ ] Install `prisma` and `@prisma/client`.
 - [ ] Generate a `schema.prisma` file with a `Post` model containing: id, title, slug, content (Text type for rich text), description, category (e.g., "Tutorial", "Dev Log"), coverImage (String nullable), published (Boolean), createdAt, and updatedAt.
 - [ ] Set up a database client instance file at `src/lib/prisma.ts`.
@@ -65,6 +67,11 @@ This document tracks the features, progress, and upcoming tasks of the **aldende
 
 ## 📈 Change Log & Progress Ledger
 All significant changes and feature updates vibe coded by the AI agent should be logged here:
+
+- **2026-12-11 (Database connection diagnostics)**:
+  - Added `pnpm db:check`, loading development environment files and running only `SELECT 1` over SSL through the installed PostgreSQL client.
+  - Added credential-safe DNS, network, authentication, SSL and timeout diagnostics; no new dependencies or database mutations.
+  - Development and production will both use isolated Neon environments. Prisma and application data integration remain pending; a passing connection check does not complete database setup.
 
 - **2026-10-03 (Phase 5)**:
   - [x] Add a Deployment & Infrastructure skills category with confirmed managed and on-premise environments.

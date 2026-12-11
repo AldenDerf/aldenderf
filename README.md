@@ -2,6 +2,28 @@ This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-
 
 ## Getting Started
 
+### Check the development Neon connection
+
+Put the development branch's connection string in an ignored `.env` file as
+`DATABASE_URL`, then run:
+
+```powershell
+pnpm db:check
+```
+
+The command loads `.env` and `.env.local` (shell variables take precedence),
+checks DNS, and runs only `SELECT 1` over SSL. It does not create tables or change
+data. `[PASS] Connected to Neon` confirms successful authentication and a query;
+it does not mean the portfolio application already uses the database.
+
+Use Node.js 20.12+ and the PostgreSQL command-line client (`psql`). On Windows,
+the script finds clients installed under `C:\Program Files\PostgreSQL` automatically;
+a local database server is not required. For a custom installation, set
+`PORTFOLIO_PSQL` to the full executable path. Credentials are never printed.
+If `[FAIL]` appears, follow the DNS/network/authentication guidance in the terminal.
+
+### Run the application
+
 First, run the development server:
 
 ```bash
