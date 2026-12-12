@@ -5,8 +5,8 @@ This document tracks the features, progress, and upcoming tasks of the **aldende
 ---
 
 ## 🚀 Current Project Status
-- **Last Updated**: June 21, 2026
-- **Current Phase**: Phase 1: Setup & Configuration
+- **Last Updated**: December 12, 2026
+- **Current Phase**: Phase 2: Prisma foundation for Neon development (Card 02 remains in progress)
 
 ---
 
@@ -21,9 +21,14 @@ This document tracks the features, progress, and upcoming tasks of the **aldende
 ### TASK 2: DATABASE ARCHITECTURE (PRISMA & NEON)
 - [x] Add `pnpm db:check` for a read-only Neon connection test using `.env` / `.env.local`, automatic local psql discovery, and credential-safe diagnostics.
 - [ ] Confirm a successful development Neon `SELECT 1` from the owner's terminal before migrations.
-- [ ] Install `prisma` and `@prisma/client`.
-- [ ] Generate a `schema.prisma` file with a `Post` model containing: id, title, slug, content (Text type for rich text), description, category (e.g., "Tutorial", "Dev Log"), coverImage (String nullable), published (Boolean), createdAt, and updatedAt.
-- [ ] Set up a database client instance file at `src/lib/prisma.ts`.
+- [x] Install matching Prisma CLI/client/Neon adapter versions compatible with the current Next.js, pnpm and Node setup.
+- [x] Propose `prisma/schema.prisma` starting with `Project`, matching current portfolio fields plus slug, ordering, draft/publication state and timestamps; validate and generate locally without connecting.
+- [x] Add a lazy, server-only development client at `lib/prisma.ts` (this repository uses root-level `lib`, not `src/lib`).
+- [x] Add placeholder-only `.env.example`, consistent Next.js development environment loading and pooled runtime/direct CLI setup documentation.
+- [ ] Verify the isolated Neon development project/branch/database identity before any migration; connection success alone is insufficient.
+- [ ] Review the proposed schema, then separately create/test a development migration and repeatable JSON import after authorization.
+- [ ] Design remaining portfolio models and the future blog `Post` model (id, title, slug, rich-text content, description, category, optional cover image, publication state and timestamps).
+- [ ] Complete the remaining Card 02 production/preview environment setup and parity checks as separately approved work.
 
 ### TASK 3: USER-FACING PORTFOLIO & BLOG FRONTEND
 - [x] **Home / Hero View:** Create a sleek, modern developer hero layout with status badge, headline, subtitle, CTAs, and social links.
@@ -67,6 +72,14 @@ This document tracks the features, progress, and upcoming tasks of the **aldende
 
 ## 📈 Change Log & Progress Ledger
 All significant changes and feature updates vibe coded by the AI agent should be logged here:
+
+- **2026-12-12 (Card 02: development Prisma foundation)**:
+  - Pinned Prisma CLI/client/Neon adapter 7.10.1, added explicit pnpm dependency-script permissions, offline validation/generation scripts and generated-client setup for development/build.
+  - Proposed `Project` first because it maps the three existing JSON projects; kept the older blog `Post` proposal as future work. Added draft defaults, ordering, slugs and timestamps without creating tables.
+  - Added a lazy server-only client restricted to development, placeholder-only environment example and Next.js development loading documentation. Existing JSON data flow, APIs and admin login are unchanged.
+  - Passed Prisma validation and generation, including checks without database variables/environment files; passed lint and production build with TypeScript checking on Node 24.18.0 / pnpm 11.25.0.
+  - Passed placeholder-only client guard/singleton checks and read-only HTTP checks for the built homepage, existing JSON projects API and login page response. Interactive login/CRUD and Neon connectivity/branch identity were not tested.
+  - No migration, seed, import, production settings change or database connection performed. Card 02 remains in progress; database-backed admin writes await Card 03 security checks.
 
 - **2026-12-11 (Database connection diagnostics)**:
   - Added `pnpm db:check`, loading development environment files and running only `SELECT 1` over SSL through the installed PostgreSQL client.
