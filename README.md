@@ -143,8 +143,72 @@ checks DNS, and runs only `SELECT 1` over SSL. It does not create tables or chan
 data. `[PASS] Connected to Neon` confirms successful authentication and a query;
 it does not mean the portfolio application already uses the database.
 
-Use Node.js 20.12+ and the PostgreSQL command-line client (`psql`). On Windows,
+Use a Prisma-compatible Node.js release (20.19+, 22.12+, or 24+; this foundation
+was verified with Node 24.18.0 and pnpm 11.25.0) and the PostgreSQL command-line client (`psql`). On Windows,
 the script finds clients installed under `C:\Program Files\PostgreSQL` automatically;
 a local database server is not required. For a custom installation, set
 `PORTFOLIO_PSQL` to the full executable path. Credentials are never printed.
 If `[FAIL]` appears, follow the DNS/network/authentication guidance in the terminal.
+
+### Prisma foundation (Card 02, development only)
+
+Scope: [Portfolio Card 02](https://trello.com/c/wb5KSjXM). Prisma CLI, client and
+Neon adapter are pinned together at 7.10.1. See the
+[Prisma 7 requirements](https://www.prisma.io/docs/orm/v7/reference/system-requirements)
+and [Neon connection guidance](https://neon.com/docs/guides/prisma).
+
+Copy `.env.example` to `.env.local` and replace the placeholders with connections
+from the **same isolated Neon development project, branch and database**:
+
+- `DATABASE_URL`: pooled runtime connection (`-pooler` hostname), with SSL.
+- `DIRECT_URL`: direct CLI connection, with SSL. There is no fallback to the runtime URL.
+
+Keep real environment files ignored and credentials server-side. Do not use production
+connections locally. No Neon project/branch/database mapping has been verified by
+this foundation work. Record those non-secret identifiers and verify both endpoints
+against Neon before any separately approved migration. A hostname check or passing
+`db:check` cannot prove branch identity.
+
+The Prisma CLI uses `@next/env` in development mode, matching `next dev` precedence:
+shell variables > `.env.development.local` > `.env.local` > `.env.development` > `.env`.
+Use `.env.local` (or `.env`) for database variables so the existing `db:check`, which
+loads only those two files, selects the same connection. Avoid conflicting variables
+in development-specific files. The app continues to use Next.js environment loading.
+
+These commands operate on local schema/generated files and need no credentials or
+database connection:
+
+```powershell
+pnpm db:validate
+pnpm db:generate
+pnpm lint
+pnpm build
+```
+
+`dev` and `build` regenerate the ignored `generated/prisma` client before Next.js
+runs, so fresh checkouts work without committing generated code. Prisma configuration
+permits a missing `DIRECT_URL` for offline work; commands that connect fail without it.
+No migration, schema push, seed, import or production configuration is included.
+
+**Proposed first model: `Project`.** It directly maps the three existing project
+objects in `data/portfolio-store.json` and the `Project` interface in
+`data/portfolio.ts`: existing string IDs can be preserved, nullable fields represent
+optional values, and PostgreSQL string arrays retain stack, deployment and highlight
+order. Future imports must assign a unique slug, preserve document order in
+`sortOrder`, and explicitly decide publication state. New rows default to `DRAFT`;
+`publicationStatus` is separate from the existing descriptive project `status`.
+Timestamps support later editing and ordering is indexed with publication state.
+
+This narrows the older roadmap's blog-first `Post` proposal to existing portfolio
+content. Profile/settings, experience, skills, channels, separate badges/certificates,
+media references and blog posts remain future schema design work. A publication
+field alone does not implement draft previews or revision history.
+
+`lib/prisma.ts` exposes a lazy `getPrisma()` with a `server-only` boundary, Neon
+adapter and development hot-reload singleton. It rejects calls outside development
+and checks the runtime URL shape without printing it. That guard does not identify
+the Neon branch. It is deliberately not imported by application routes: the current
+JSON service, portfolio API, admin login and public rendering retain their data flow.
+Database-backed admin writes must wait for Card 03 authorization and input-validation
+checks. Card 02 remains in progress until separately scoped migrations, imports and
+environment verification are complete.
