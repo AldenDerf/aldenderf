@@ -164,9 +164,10 @@ from the **same isolated Neon development project, branch and database**:
 - `DIRECT_URL`: direct CLI connection, with SSL. There is no fallback to the runtime URL.
 
 Keep real environment files ignored and credentials server-side. Do not use production
-connections locally. No Neon project/branch/database mapping has been verified by
-this foundation work. Record those non-secret identifiers and verify both endpoints
-against Neon before any separately approved migration. A hostname check or passing
+connections locally. The development project/branch/database mapping was verified
+in Neon for the initial migration and recorded in
+[the development migration notes](prisma/DEVELOPMENT-MIGRATION.md). Recheck both endpoints
+against Neon before any future approved migration. A hostname check or passing
 `db:check` cannot prove branch identity.
 
 The Prisma CLI uses `@next/env` in development mode, matching `next dev` precedence:
@@ -188,9 +189,13 @@ pnpm build
 `dev` and `build` regenerate the ignored `generated/prisma` client before Next.js
 runs, so fresh checkouts work without committing generated code. Prisma configuration
 permits a missing `DIRECT_URL` for offline work; commands that connect fail without it.
-No migration, schema push, seed, import or production configuration is included.
+The reviewed initial Project migration was applied to verified Neon development
+on December 15, 2026; see
+[development migration status and target verification](prisma/DEVELOPMENT-MIGRATION.md).
+Migration status, schema parity, and read-only Prisma queries passed. No schema
+push, seed, import or production configuration is included; app data remains JSON-backed.
 
-**Proposed first model: `Project`.** It directly maps the three existing project
+**First model: `Project`.** It directly maps the three existing project
 objects in `data/portfolio-store.json` and the `Project` interface in
 `data/portfolio.ts`: existing string IDs can be preserved, nullable fields represent
 optional values, and PostgreSQL string arrays retain stack, deployment and highlight
