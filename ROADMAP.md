@@ -28,6 +28,7 @@ This document tracks the features, progress, and upcoming tasks of the **aldende
 - [x] Verify the isolated Neon development project/branch/database identity in the authenticated dashboard and compare both configured endpoints (December 15, 2026; recheck before later application).
 - [x] Prepare and review additive initial Project migration SQL and inspect the existing development schema read-only; see `prisma/DEVELOPMENT-MIGRATION.md`.
 - [x] Obtain direct owner approval and apply/test the initial Project migration on the verified development branch; migration status, checksum, schema parity and read-only Prisma queries passed (December 15, 2026).
+- [x] Add and test an offline-only Project import planner with deterministic mapping, source validation and ID/slug collision reporting; no database access or write mode.
 - [ ] Build and verify a repeatable JSON import under separate authorization.
 - [ ] Design remaining portfolio models and the future blog `Post` model (id, title, slug, rich-text content, description, category, optional cover image, publication state and timestamps).
 - [ ] Complete the remaining Card 02 production/preview environment setup and parity checks as separately approved work.
@@ -74,6 +75,15 @@ This document tracks the features, progress, and upcoming tasks of the **aldende
 
 ## 📈 Change Log & Progress Ledger
 All significant changes and feature updates vibe coded by the AI agent should be logged here:
+
+- **2026-12-15 (Card 02: offline Project import planning)**:
+  - Created `codex/portfolio-project-import-plan` from clean main `0af1b85`, matching freshly fetched `origin/main`.
+  - Added `pnpm db:import:plan`, a typed CLI with a pure deterministic planner and no database access or write mode. Preserves trimmed IDs, derives normalized slugs from IDs, retains array order, assigns source positions and defaults every candidate to DRAFT.
+  - Reports invalid records, unmapped fields, duplicate IDs and normalized-slug collisions; rejects credential-bearing/non-HTTP(S) URLs and all write flags. Existing database collisions are explicitly unchecked offline.
+  - Review found and fixed acceptance of escaped NUL/unpaired Unicode surrogates across mapped text fields and arrays; valid Unicode remains supported. A regression test reproduced the issue before the fix.
+  - After the review fix, the actual CLI still planned `mva-2026`, `bghweb` and `learn` in positions 0–2 as DRAFT with no issues. All 9 tests, lint, and production build with TypeScript/client generation passed.
+  - Added the pinned `tsx` development runner, its esbuild dependency-script allowlist, mapping/defaults documentation and exit-code guidance. Reviewed the diff; app data, schema/migrations, login and JSON-backed flow are unchanged.
+  - No database connections/writes, import/seed, production operation, staging, commit or push. The database writer/import remains separately authorized future work; database collision handling and writes were not tested.
 
 - **2026-12-15 (Card 02: approved development Project migration applied)**:
   - Created `feat/portfolio-project-migration` from clean local main `cd8bc06`, matching freshly fetched `origin/main`; preserved the old branch and left main unchanged.
