@@ -13,7 +13,7 @@ enum PublicationStatus {
   PUBLISHED
 }
 
-// Proposed first model; no migration or application integration yet.
+// Initial model migrated in development; application integration remains deferred.
 model Project {
   id                String            @id @default(cuid())
   slug              String            @unique

@@ -5,8 +5,8 @@ This document tracks the features, progress, and upcoming tasks of the **aldende
 ---
 
 ## 🚀 Current Project Status
-- **Last Updated**: December 12, 2026
-- **Current Phase**: Phase 2: Prisma foundation for Neon development (Card 02 remains in progress)
+- **Last Updated**: December 15, 2026
+- **Current Phase**: Phase 2: Initial Project migration verified on Neon development (Card 02 remains in progress)
 
 ---
 
@@ -20,13 +20,15 @@ This document tracks the features, progress, and upcoming tasks of the **aldende
 
 ### TASK 2: DATABASE ARCHITECTURE (PRISMA & NEON)
 - [x] Add `pnpm db:check` for a read-only Neon connection test using `.env` / `.env.local`, automatic local psql discovery, and credential-safe diagnostics.
-- [ ] Confirm a successful development Neon `SELECT 1` from the owner's terminal before migrations.
+- [x] Confirm pooled `pnpm db:check` / development `SELECT 1` and direct read-only authentication from the local Windows Codex session before migrations (December 15, 2026).
 - [x] Install matching Prisma CLI/client/Neon adapter versions compatible with the current Next.js, pnpm and Node setup.
-- [x] Propose `prisma/schema.prisma` starting with `Project`, matching current portfolio fields plus slug, ordering, draft/publication state and timestamps; validate and generate locally without connecting.
+- [x] Define `prisma/schema.prisma` starting with `Project`, matching current portfolio fields plus slug, ordering, draft/publication state and timestamps; validate and generate locally without connecting.
 - [x] Add a lazy, server-only development client at `lib/prisma.ts` (this repository uses root-level `lib`, not `src/lib`).
 - [x] Add placeholder-only `.env.example`, consistent Next.js development environment loading and pooled runtime/direct CLI setup documentation.
-- [ ] Verify the isolated Neon development project/branch/database identity before any migration; connection success alone is insufficient.
-- [ ] Review the proposed schema, then separately create/test a development migration and repeatable JSON import after authorization.
+- [x] Verify the isolated Neon development project/branch/database identity in the authenticated dashboard and compare both configured endpoints (December 15, 2026; recheck before later application).
+- [x] Prepare and review additive initial Project migration SQL and inspect the existing development schema read-only; see `prisma/DEVELOPMENT-MIGRATION.md`.
+- [x] Obtain direct owner approval and apply/test the initial Project migration on the verified development branch; migration status, checksum, schema parity and read-only Prisma queries passed (December 15, 2026).
+- [ ] Build and verify a repeatable JSON import under separate authorization.
 - [ ] Design remaining portfolio models and the future blog `Post` model (id, title, slug, rich-text content, description, category, optional cover image, publication state and timestamps).
 - [ ] Complete the remaining Card 02 production/preview environment setup and parity checks as separately approved work.
 
@@ -72,6 +74,14 @@ This document tracks the features, progress, and upcoming tasks of the **aldende
 
 ## 📈 Change Log & Progress Ledger
 All significant changes and feature updates vibe coded by the AI agent should be logged here:
+
+- **2026-12-15 (Card 02: approved development Project migration applied)**:
+  - Created `feat/portfolio-project-migration` from clean local main `cd8bc06`, matching freshly fetched `origin/main`; preserved the old branch and left main unchanged.
+  - Received direct owner approval, reconfirmed both connections against the dashboard-verified development endpoint/database, and rechecked the empty application-table/enum state and unchanged additive SQL.
+  - Applied only `20261215112000_init_project` using Prisma Migrate against Neon `development` / `neondb`. Migration status is up to date; live database-to-schema diff reports no difference (both exit 0).
+  - Read-only verification confirmed exactly `Project` and `_prisma_migrations` tables, zero Project rows, and one finished migration with matching SHA-256 SQL checksum, one applied step and no rollback. Existing `getPrisma()` Neon adapter reads returned count 0 and an empty published-project result.
+  - Passed pooled `pnpm db:check`, Prisma validation/client generation, lint, production build with TypeScript, and read-only homepage/projects API/login response checks through `pnpm dev --port 3108`. Interactive authentication and CRUD were not exercised. Temporary server stopped after verification.
+  - Updated migration notes, README and schema commentary to reflect the applied development state. No seed/import, JSON data-flow or login changes, production operation, staging, commit or push. Card 02 remains in progress for separately scoped imports, other models and environment work.
 
 - **2026-12-12 (Card 02: development Prisma foundation)**:
   - Pinned Prisma CLI/client/Neon adapter 7.10.1, added explicit pnpm dependency-script permissions, offline validation/generation scripts and generated-client setup for development/build.
