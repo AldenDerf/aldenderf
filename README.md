@@ -217,3 +217,53 @@ JSON service, portfolio API, admin login and public rendering retain their data 
 Database-backed admin writes must wait for Card 03 authorization and input-validation
 checks. Card 02 remains in progress until separately scoped migrations, imports and
 environment verification are complete.
+
+### Preview the Project import offline
+
+```powershell
+pnpm db:import:plan
+pnpm db:import:plan --dry-run --input path/to/portfolio.json
+pnpm test:import
+```
+
+The first command reads `data/portfolio-store.json` and prints a deterministic JSON
+plan to stdout. It does not load environment files, connect to any database, modify
+input files, save a plan, or import rows. No write mode is implemented; flags such as `--apply` and
+`--write` are rejected. The pinned `tsx` development runner executes the typed CLI
+on the Node versions supported by this repository.
+
+| Source | Planned Project value |
+| --- | --- |
+| `id` | Required string, trimmed and preserved as the row identity |
+| `id` → `slug` | Unicode NFKD normalization, remove combining marks, lowercase ASCII, replace punctuation/spacing with hyphens, trim outer hyphens |
+| `title`, `description` | Required nonempty trimmed strings |
+| `context`, `status`, `problem`, `solution` | Trim strings; omitted, null, or blank values become `null` |
+| `techStack`, `highlights` | Required string arrays; trim entries and preserve order; empty arrays allowed |
+| `deployment` | Same array validation; omitted value becomes `[]` |
+| `liveUrl`, `githubUrl` | Nullable trimmed HTTP(S) URLs, with embedded credentials rejected |
+| `featured` | Preserve a boolean; omitted value becomes `false` |
+| Array position → `sortOrder` | Zero-based source position |
+| `publicationStatus` | Always `DRAFT`; business `status` remains separate |
+| `createdAt`, `updatedAt` | Omitted from the plan; a future approved writer would let Prisma supply them |
+
+The current IDs and planned slugs are `mva-2026`, `bghweb`, and `learn`, in that
+order. Slugs use IDs so editing titles does not change URLs. IDs that normalize to
+an empty slug are invalid. Duplicate trimmed IDs and normalized slugs are reported
+with source indices; no suffixes or replacement IDs are generated automatically.
+Malformed field types and unmapped project keys are also errors. All mapped text
+fields and array entries reject NUL and unpaired Unicode surrogates that cannot
+be represented in PostgreSQL UTF-8 text; valid Unicode including emoji is allowed.
+Non-project root sections are ignored.
+
+`ready: true` means the source projects passed offline validation; an empty project
+array is a valid no-op. When any issue exists, `ready` is false and the entire plan
+is blocked, even though individually valid candidate rows are included for review.
+Exit codes: 0 for a valid plan, 1 for validation/collision issues, 2 for invalid CLI
+arguments, unreadable input or malformed JSON. Identical input produces identical
+output; no current timestamps or random IDs are generated.
+
+`databaseCollisions: "not-checked-offline"` means existing database IDs/slugs were
+not inspected. Implementing and executing an idempotent database writer requires
+separate authorization, fresh Neon target verification, and an explicit policy for
+existing rows. This planner leaves the live app JSON-backed and does not complete
+Card 02's import task.
