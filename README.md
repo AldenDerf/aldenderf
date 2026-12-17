@@ -192,8 +192,8 @@ permits a missing `DIRECT_URL` for offline work; commands that connect fail with
 The reviewed initial Project migration was applied to verified Neon development
 on December 15, 2026; see
 [development migration status and target verification](prisma/DEVELOPMENT-MIGRATION.md).
-Migration status, schema parity, and read-only Prisma queries passed. No schema
-push, seed, import or production configuration is included; app data remains JSON-backed.
+Migration status, schema parity, and read-only Prisma queries passed. The migration
+left the `Project` table empty and the app still reads portfolio data from JSON.
 
 **First model: `Project`.** It directly maps the three existing project
 objects in `data/portfolio-store.json` and the `Project` interface in
@@ -222,15 +222,16 @@ environment verification are complete.
 
 ```powershell
 pnpm db:import:plan
+pnpm db:import:projects
 pnpm db:import:plan --dry-run --input path/to/portfolio.json
 pnpm test:import
 ```
 
-The first command reads `data/portfolio-store.json` and prints a deterministic JSON
-plan to stdout. It does not load environment files, connect to any database, modify
-input files, save a plan, or import rows. No write mode is implemented; flags such as `--apply` and
-`--write` are rejected. The pinned `tsx` development runner executes the typed CLI
-on the Node versions supported by this repository.
+Both commands default to reading `data/portfolio-store.json` and printing a
+deterministic JSON plan to stdout. This path reads project data locally, with
+database collision checking deferred to apply. Use `db:import:plan` for an
+offline-only command that rejects `--apply`. The pinned `tsx` development runner
+executes the typed CLI on the Node versions supported by this repository.
 
 | Source | Planned Project value |
 | --- | --- |
@@ -262,8 +263,34 @@ Exit codes: 0 for a valid plan, 1 for validation/collision issues, 2 for invalid
 arguments, unreadable input or malformed JSON. Identical input produces identical
 output; no current timestamps or random IDs are generated.
 
-`databaseCollisions: "not-checked-offline"` means existing database IDs/slugs were
-not inspected. Implementing and executing an idempotent database writer requires
-separate authorization, fresh Neon target verification, and an explicit policy for
-existing rows. This planner leaves the live app JSON-backed and does not complete
-Card 02's import task.
+`databaseCollisions: "not-checked-offline"` records that the preview checked only
+source records. A previous database check does not reserve an ID or slug.
+
+### Apply the import to Neon development
+
+After separate approval for a live import, use `pnpm db:import:projects --apply`
+with Node.js 24 or another supported Node version with a built-in `WebSocket`.
+Apply accepts only `--apply` by itself and reads the repository source JSON.
+Regenerate Prisma Client first with `pnpm db:generate` if needed.
+
+Set `DIRECT_URL` and `NEON_API_KEY` in an ignored development environment file or
+the shell. Use the SSL-enabled direct URL for the development compute and a Neon API
+key with access to read that project's metadata. The CLI checks the authorized
+host and database name, then gets the branch, compute and database from the
+authenticated Neon management API. The three responses must agree with the
+development mapping recorded in the repository. Missing credentials, unexpected
+connection options, nonmatching metadata and API errors stop before a database
+client is created. [Development target mapping](prisma/DEVELOPMENT-MIGRATION.md)
+
+Within one serializable transaction, apply checks existing rows by both ID and
+slug before inserting. A matching ID and slug with every mapped field identical
+is reported in `unchanged`. An ID or slug collision or any different mapped value
+rejects the entire transaction. The batch inserts only missing rows, with unique
+constraints protecting against races and Prisma managing timestamps.
+
+The in-memory empty-table test reports `created: ["mva-2026", "bghweb", "learn"]`
+and `unchanged: []`. Repeating the same import reports `created: []` and all three
+IDs in `unchanged`. Both results list `aldenderf-portfolio/development/neondb` as
+the target. If a connection or commit error leaves the outcome uncertain, check
+the development rows before retrying. The live apply and service integration
+still need verification during the separately approved import.

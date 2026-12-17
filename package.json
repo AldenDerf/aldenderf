@@ -12,7 +12,8 @@
     "db:validate": "prisma validate",
     "db:generate": "prisma generate",
     "db:import:plan": "tsx scripts/plan-project-import.ts",
-    "test:import": "node --import tsx --test scripts/project-import.test.ts",
+    "db:import:projects": "tsx scripts/import-projects.ts",
+    "test:import": "node --import tsx --test scripts/project-import.test.ts scripts/project-import-apply.test.ts",
     "build": "pnpm db:generate && next build",
     "start": "next start",
     "lint": "eslint"
