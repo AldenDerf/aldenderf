@@ -36,3 +36,8 @@ model Project {
 
   @@index([publicationStatus, sortOrder])
 }
+
+model PortfolioSnapshot {
+  id      String @id
+  payload Json
+}

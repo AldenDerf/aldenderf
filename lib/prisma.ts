@@ -8,17 +8,16 @@ const globalForPrisma = globalThis as typeof globalThis & {
 };
 
 // Deliberately lazy: importing this module never connects or requires secrets.
-// No application route imports it until the data/security integration is ready.
 export function getPrisma(): PrismaClient {
-  if (process.env.NODE_ENV !== "development") {
-    throw new Error("Portfolio Prisma access is enabled for local development only.");
+  if (process.env.NODE_ENV !== "development" && process.env.PORTFOLIO_STORE !== "neon") {
+    throw new Error("Portfolio database access is disabled.");
   }
 
   if (globalForPrisma.portfolioPrisma) return globalForPrisma.portfolioPrisma;
 
   const connectionString = process.env.DATABASE_URL;
   if (!connectionString) {
-    throw new Error("Set DATABASE_URL to the isolated Neon development connection.");
+    throw new Error("Set DATABASE_URL to the Neon connection.");
   }
 
   // Never include connection details in validation errors.
@@ -34,7 +33,7 @@ export function getPrisma(): PrismaClient {
       throw new Error();
     }
   } catch {
-    throw new Error("DATABASE_URL must be a pooled, SSL-enabled Neon development connection.");
+    throw new Error("DATABASE_URL must be a pooled, SSL-enabled Neon connection.");
   }
 
   const adapter = new PrismaNeon({ connectionString });
