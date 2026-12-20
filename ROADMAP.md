@@ -78,6 +78,8 @@ This document tracks the features, progress, and upcoming tasks of the **aldende
 ## 📈 Change Log & Progress Ledger
 All significant changes and feature updates vibe coded by the AI agent should be logged here:
 
+- **2026-12-20** Added Neon snapshot storage for Vercel production and opt-in local development. Verified a development rollback and created the production table via SQL. Live save check pending.
+
 - **2026-12-20 (Card 03: owner-only Google sign-in & save authorization — local implementation)**
   - Started `feat/admin-google-auth` from clean `main` (`2138937`).
   - Installed pinned `next-auth@5.0.0-beta.32` and configured Google OAuth (`auth.ts`, `app/api/auth/[...nextauth]/route.ts`) requesting only basic sign-in scopes (`openid email profile`), rejecting non-owners at sign-in via verified Google `sub` (`ADMIN_GOOGLE_SUB`), and failing closed when `ADMIN_GOOGLE_SUB` is missing.
@@ -192,6 +194,3 @@ All significant changes and feature updates vibe coded by the AI agent should be
   - Completed Task 1: Installed `next-themes` and `lucide-react`, configured Tailwind CSS v4 class-based dark mode, created `ThemeProvider` & layout header navigation with toggle button, and created typographic homepage.
   - Updated layout metadata and icons configuration to use `favicon.png` from the public folder, and removed the default `favicon.ico`.
   - Added TASK 7: Certifications Management to the roadmap as a future feature plan.
-
-
-

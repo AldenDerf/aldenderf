@@ -4,8 +4,7 @@ import { validatePortfolioPayload } from "@/lib/portfolio-validation";
 
 export interface PortfolioPostDependencies {
   requireOwner: () => Promise<AdminAuthorizationResult>;
-  saveData: (data: PortfolioData) => boolean;
-  getData: () => PortfolioData;
+  saveData: (data: PortfolioData) => boolean | Promise<boolean>;
 }
 
 export interface PortfolioPostResult {
@@ -43,7 +42,7 @@ export async function handlePortfolioPost(
     };
   }
 
-  const saved = deps.saveData(validation.data);
+  const saved = await deps.saveData(validation.data);
   if (!saved) {
     return {
       status: 500,
@@ -53,6 +52,6 @@ export async function handlePortfolioPost(
 
   return {
     status: 200,
-    body: { success: true, data: deps.getData() },
+    body: { success: true, data: validation.data },
   };
 }

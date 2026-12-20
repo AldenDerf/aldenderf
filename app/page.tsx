@@ -1,4 +1,4 @@
-import { getPortfolioData } from "@/lib/portfolio-service";
+import { getPortfolioData } from "@/lib/portfolio-store";
 import { Hero } from "@/components/hero";
 import { Projects } from "@/components/projects";
 import { Experience } from "@/components/experience";
@@ -27,8 +27,8 @@ const profilePage = {
   },
 };
 
-export default function Home() {
-  const data = getPortfolioData();
+export default async function Home() {
+  const data = await getPortfolioData();
 
   return (
     <div className="flex flex-col min-h-screen">

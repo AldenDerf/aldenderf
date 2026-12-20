@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { requireAdminOwner } from "@/lib/admin-auth";
-import { getPortfolioData } from "@/lib/portfolio-service";
+import { getPortfolioData } from "@/lib/portfolio-store";
 import { AdminStudio } from "@/components/admin/admin-studio";
 import { signOutAdmin } from "@/app/admin/actions";
 
@@ -19,7 +19,7 @@ export default async function AdminDashboardPage() {
     redirect("/admin/login");
   }
 
-  const initialData = getPortfolioData();
+  const initialData = await getPortfolioData();
 
   return (
     <AdminStudio

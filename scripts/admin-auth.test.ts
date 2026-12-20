@@ -162,7 +162,6 @@ test("POST /api/portfolio rejects signed-out, non-owner, and missing-owner-confi
     const signedOutRes = await handlePortfolioPost(makePostRequest(updated), {
       requireOwner: async () => authorizeAdminSession(null, env),
       saveData: (data) => savePortfolioData(data, fixture.filePath),
-      getData: () => getPortfolioData(fixture.filePath),
     });
     assert.equal(signedOutRes.status, 401);
 
@@ -170,7 +169,6 @@ test("POST /api/portfolio rejects signed-out, non-owner, and missing-owner-confi
       requireOwner: async () =>
         authorizeAdminSession({ user: { googleSub: NON_OWNER_SUB } }, env),
       saveData: (data) => savePortfolioData(data, fixture.filePath),
-      getData: () => getPortfolioData(fixture.filePath),
     });
     assert.equal(nonOwnerRes.status, 403);
 
@@ -180,7 +178,6 @@ test("POST /api/portfolio rejects signed-out, non-owner, and missing-owner-confi
         requireOwner: async () =>
           authorizeAdminSession({ user: { googleSub: OWNER_SUB } }, {}),
         saveData: (data) => savePortfolioData(data, fixture.filePath),
-        getData: () => getPortfolioData(fixture.filePath),
       }
     );
     assert.equal(missingConfigRes.status, 403);
@@ -214,7 +211,6 @@ test("POST /api/portfolio validates payloads and allows verified owner to save t
       {
         requireOwner: ownerGuard,
         saveData: (data) => savePortfolioData(data, fixture.filePath),
-        getData: () => getPortfolioData(fixture.filePath),
       }
     );
     assert.equal(invalidRes.status, 400);
@@ -228,7 +224,6 @@ test("POST /api/portfolio validates payloads and allows verified owner to save t
     const badJsonRes = await handlePortfolioPost(badJsonReq, {
       requireOwner: ownerGuard,
       saveData: (data) => savePortfolioData(data, fixture.filePath),
-      getData: () => getPortfolioData(fixture.filePath),
     });
     assert.equal(badJsonRes.status, 400);
 
@@ -243,7 +238,6 @@ test("POST /api/portfolio validates payloads and allows verified owner to save t
     const okRes = await handlePortfolioPost(makePostRequest(updated), {
       requireOwner: ownerGuard,
       saveData: (data) => savePortfolioData(data, fixture.filePath),
-      getData: () => getPortfolioData(fixture.filePath),
     });
     assert.equal(okRes.status, 200);
     assert.equal(okRes.body.success, true);
@@ -298,5 +292,18 @@ test("getPortfolioData reads fresh disk changes without stale in-memory cache", 
     assert.equal(secondRead.profile.headline, "Fresh Disk Headline");
   } finally {
     fixture.cleanup();
+  }
+});
+
+test("portfolio POST waits for storage and reports asynchronous failure", async () => {
+  for (const saved of [false, true]) {
+    const result = await handlePortfolioPost(makePostRequest(initialPortfolioData), {
+      requireOwner: async () => authorizeAdminSession(
+        { user: { googleSub: OWNER_SUB } },
+        { ADMIN_GOOGLE_SUB: OWNER_SUB }
+      ),
+      saveData: async () => saved,
+    });
+    assert.equal(result.status, saved ? 200 : 500);
   }
 });
