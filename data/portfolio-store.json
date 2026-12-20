@@ -1,9 +1,9 @@
 {
   "profile": {
-    "name": "Alden Derf",
-    "title": "Software Engineer · Full-Stack Developer",
-    "headline": "Software Engineer · Full-Stack Developer",
-    "subtitle": "I build full-stack applications that solve real operational problems using modern web technologies and an AI-assisted engineering workflow.",
+    "name": "Alden Derf Fabro",
+    "title": "Software Engineer · Full-Stack Developer [TEST-01]",
+    "headline": "Software Engineer · Full-Stack Developer [TEST-01]",
+    "subtitle": "I build full-stack applications that solve real operational problems using modern web technologies and an AI-assisted engineering workflow. [TEST]",
     "statusBadge": "Available for Full-Time Roles",
     "isAvailable": true,
     "email": "aldenderfc.fabro99@gmail.com",
@@ -22,10 +22,6 @@
       "id": "mva-2026",
       "title": "MVA 2026 Mahatao Volleyball League Platform",
       "description": "Full-stack tournament management for the Mahatao Volleyball Association.",
-      "context": "Community Sports / Tournament Management",
-      "status": "Active Development",
-      "problem": "Tournament registration, roster tracking, payments, and league administration require manual workflows that become difficult to track as teams and players increase.",
-      "solution": "Built public team registration, roster management, payment tracking, administrative verification, and tournament-aware public pages.",
       "techStack": [
         "Next.js 16",
         "React 19",
@@ -35,7 +31,6 @@
         "Prisma",
         "Tailwind CSS"
       ],
-      "deployment": ["Vercel", "Supabase"],
       "highlights": [
         "Public team registration with division-aware workflows.",
         "Per-player registration payment tracking for pending, verified, and outstanding balances, including legacy payment allocation.",
@@ -43,16 +38,20 @@
         "Safe correction workflows for player identity, rosters, teams, and payments, with deletion safeguards for financially linked records.",
         "Database migrations for evolving production data requirements."
       ],
+      "context": "Community Sports / Tournament Management",
+      "status": "Active Development",
+      "problem": "Tournament registration, roster tracking, payments, and league administration require manual workflows that become difficult to track as teams and players increase.",
+      "solution": "Built public team registration, roster management, payment tracking, administrative verification, and tournament-aware public pages.",
+      "deployment": [
+        "Vercel",
+        "Supabase"
+      ],
       "featured": true
     },
     {
       "id": "bghweb",
       "title": "BGHWeb Hospital Internal System",
       "description": "Internal hospital application maintained and modernized within existing production workflows.",
-      "context": "Healthcare / Internal Enterprise Application",
-      "status": "Production Maintenance & Modernization",
-      "problem": "A long-running hospital application needs continued development and modernization while staying compatible with a shared database, organizational accounts, and production workflows.",
-      "solution": "Maintain and incrementally modernize an application built with Laravel, React, Inertia, Vite, and Microsoft SQL Server.",
       "techStack": [
         "Laravel",
         "PHP",
@@ -62,7 +61,6 @@
         "Vite",
         "Microsoft SQL Server"
       ],
-      "deployment": ["Windows Server", "Laragon", "Microsoft SQL Server"],
       "highlights": [
         "Maintains an existing production hospital application.",
         "Works with a shared Microsoft SQL Server database and existing account infrastructure.",
@@ -70,16 +68,21 @@
         "Maintains role-based access control while modernizing frontend modules.",
         "Uses staged branches and focused migrations to reduce modernization risk."
       ],
+      "context": "Healthcare / Internal Enterprise Application",
+      "status": "Production Maintenance & Modernization",
+      "problem": "A long-running hospital application needs continued development and modernization while staying compatible with a shared database, organizational accounts, and production workflows.",
+      "solution": "Maintain and incrementally modernize an application built with Laravel, React, Inertia, Vite, and Microsoft SQL Server.",
+      "deployment": [
+        "Windows Server",
+        "Laragon",
+        "Microsoft SQL Server"
+      ],
       "featured": true
     },
     {
       "id": "learn",
       "title": "Learn — Web Systems Learning Platform",
       "description": "Structured lessons and labs for Web Systems and related IT classes.",
-      "context": "Education / Developer Learning Platform",
-      "status": "Actively Used for Teaching",
-      "problem": "Students need beginner-friendly development materials that remain practical with limited internet access and device availability.",
-      "solution": "Built a learning platform with lessons, labs, code examples, checkpoints, and practical exercises for classroom use.",
       "techStack": [
         "Next.js",
         "React",
@@ -92,6 +95,10 @@
         "Progression from backend fundamentals through frontend and full-stack integration.",
         "Materials designed with limited connectivity in mind."
       ],
+      "context": "Education / Developer Learning Platform",
+      "status": "Actively Used for Teaching",
+      "problem": "Students need beginner-friendly development materials that remain practical with limited internet access and device availability.",
+      "solution": "Built a learning platform with lessons, labs, code examples, checkpoints, and practical exercises for classroom use.",
       "featured": true
     }
   ],
@@ -228,7 +235,13 @@
     {
       "title": "Deployment & Infrastructure",
       "description": "I deploy and maintain applications across managed platforms and on-premise Windows Server environments.",
-      "skills": ["Vercel", "Supabase", "Windows Server", "Laragon", "Microsoft SQL Server"]
+      "skills": [
+        "Vercel",
+        "Supabase",
+        "Windows Server",
+        "Laragon",
+        "Microsoft SQL Server"
+      ]
     },
     {
       "title": "AI-Assisted Engineering",

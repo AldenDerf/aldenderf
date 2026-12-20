@@ -294,3 +294,36 @@ IDs in `unchanged`. Both results list `aldenderf-portfolio/development/neondb` a
 the target. If a connection or commit error leaves the outcome uncertain, check
 the development rows before retrying. The live apply and service integration
 still need verification during the separately approved import.
+
+### Admin Studio owner-only Google sign-in (Card 03, local setup)
+
+Admin Studio (`/admin`) and portfolio saves (`POST /api/portfolio`) require a
+verified Google sign-in matching the server-only `ADMIN_GOOGLE_SUB` owner ID.
+If `ADMIN_GOOGLE_SUB` is missing or blank, Admin Studio and save requests remain
+blocked (fail closed). Only basic sign-in scopes (`openid email profile`) are
+requested—never Gmail, Drive, or other sensitive scopes.
+
+1. In Google Cloud Console, open **Google Auth Platform** for a local project:
+   - Set **Audience** to **External** in **Testing** mode and add your owner
+     Google account under **Test users** (optionally add a second Google account
+     to test non-owner denial).
+   - Keep **Data Access / Scopes** limited to basic sign-in scopes only
+     (`openid`, `userinfo.email`, `userinfo.profile`).
+2. Under **Clients**, create a **Web application** OAuth 2.0 Client ID:
+   - **Authorized JavaScript origins:** `http://localhost:3000`
+   - **Authorized redirect URIs:** `http://localhost:3000/api/auth/callback/google`
+3. Copy the Auth.js placeholders from `.env.example` into your ignored `.env.local`
+   and fill them locally (never commit or share real values):
+   - `AUTH_SECRET` — generate locally with
+     `node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"`
+   - `AUTH_GOOGLE_ID` — Web OAuth Client ID
+   - `AUTH_GOOGLE_SECRET` — Web OAuth Client Secret
+   - `ADMIN_GOOGLE_SUB` — your Google account's immutable numeric `sub` ID
+     (obtainable from Google OAuth 2.0 Playground using only the `openid` scope
+     and inspecting the decoded ID token's `sub` claim).
+4. Run automated authorization and save-validation tests (uses a temporary
+   fixture file and never modifies `data/portfolio-store.json`):
+
+```powershell
+pnpm test:auth
+```

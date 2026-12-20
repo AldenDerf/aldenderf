@@ -1,4 +1,7 @@
+import { revalidatePath } from "next/cache";
 import { NextResponse } from "next/server";
+import { requireAdminOwner } from "@/lib/admin-auth";
+import { handlePortfolioPost } from "@/lib/portfolio-api";
 import { getPortfolioData, savePortfolioData } from "@/lib/portfolio-service";
 
 export async function GET() {
@@ -7,21 +10,16 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
-  try {
-    const body = await request.json();
-    const success = savePortfolioData(body);
-    if (!success) {
-      return NextResponse.json(
-        { error: "Failed to save portfolio data" },
-        { status: 500 }
-      );
-    }
-    return NextResponse.json({ success: true, data: getPortfolioData() });
-  } catch (error) {
-    console.error("API error updating portfolio data:", error);
-    return NextResponse.json(
-      { error: "Invalid payload or internal server error" },
-      { status: 400 }
-    );
+  const result = await handlePortfolioPost(request, {
+    requireOwner: requireAdminOwner,
+    saveData: (data) => savePortfolioData(data),
+    getData: () => getPortfolioData(),
+  });
+
+  if (result.status === 200) {
+    revalidatePath("/");
+    revalidatePath("/admin");
   }
+
+  return NextResponse.json(result.body, { status: result.status });
 }

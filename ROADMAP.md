@@ -6,7 +6,7 @@ This document tracks the features, progress, and upcoming tasks of the **aldende
 
 ## 🚀 Current Project Status
 - **Last Updated**: December 20, 2026
-- **Current Phase**: Phase 2: Project import verified on Neon development (Card 02 remains in progress)
+- **Current Phase**: Phase 2: Card 03 owner-only Google sign-in implemented locally (awaiting live Google OAuth sign-in verification)
 
 ---
 
@@ -47,10 +47,11 @@ This document tracks the features, progress, and upcoming tasks of the **aldende
   - Layout a crisp, wide featured cover image using `next/image` right below the header.
   - Wrap the content body inside a container using `@tailwindcss/typography` (`prose prose-zinc dark:prose-invert max-w-none`) so the raw rich-text HTML displays beautifully.
 
-### TASK 4: DASHBOARD SECURITY (SUPABASE AUTH & MIDDLEWARE)
-- [ ] Install the necessary Supabase auth helper packages for Next.js.
-- [ ] Create a secure, minimalist Login route at `/login`.
-- [ ] Implement a Next.js Edge Middleware (`middleware.ts`) that intercepts paths directed at `/admin/*`. Ensure that any unauthenticated user or unauthorized email is immediately blocked and redirected to the home page.
+### TASK 4: DASHBOARD SECURITY (OWNER-ONLY GOOGLE OAUTH VIA AUTH.JS)
+- [x] Install `next-auth@5.0.0-beta.32` and configure Google OAuth (`auth.ts`, `app/api/auth/[...nextauth]/route.ts`) with basic sign-in scopes only (`openid email profile`) and fail-closed `ADMIN_GOOGLE_SUB` verification.
+- [x] Build server-only owner authorization (`lib/admin-auth.ts`, `lib/admin-auth-policy.ts`) and strict portfolio save payload validation (`lib/portfolio-validation.ts`) enforced on `POST /api/portfolio` and `/admin`.
+- [x] Replace the legacy PIN/WebAuthn login and `/api/admin/auth/*` routes with a server-gated Admin Studio and `/admin/login` Sign in with Google flow, plus `.env.example` placeholders and local setup docs.
+- [ ] Verify live owner Google sign-in, save, non-owner Google denial, and logout locally with your Google Cloud OAuth credentials and `ADMIN_GOOGLE_SUB`.
 
 ### TASK 5: NOTION-STYLE VISUAL EDITING CANVAS (TIPTAP)
 - [ ] Install `@tiptap/react`, `@tiptap/starter-kit`, `@tiptap/extension-image`, and `@tiptap/extension-link`.
@@ -76,6 +77,16 @@ This document tracks the features, progress, and upcoming tasks of the **aldende
 
 ## 📈 Change Log & Progress Ledger
 All significant changes and feature updates vibe coded by the AI agent should be logged here:
+
+- **2026-12-20 (Card 03: owner-only Google sign-in & save authorization — local implementation)**
+  - Started `feat/admin-google-auth` from clean `main` (`2138937`).
+  - Installed pinned `next-auth@5.0.0-beta.32` and configured Google OAuth (`auth.ts`, `app/api/auth/[...nextauth]/route.ts`) requesting only basic sign-in scopes (`openid email profile`), rejecting non-owners at sign-in via verified Google `sub` (`ADMIN_GOOGLE_SUB`), and failing closed when `ADMIN_GOOGLE_SUB` is missing.
+  - Added server-only owner authorization (`lib/admin-auth.ts`, `lib/admin-auth-policy.ts`) and strict payload validation (`lib/portfolio-validation.ts`, `lib/portfolio-api.ts`) enforced on `POST /api/portfolio` and server-rendered `/admin`.
+  - Retired the legacy PIN/WebAuthn service, `/api/admin/auth/*` routes, `FingerprintLock`, and `SecuritySettings`.
+  - Added placeholder-only Auth.js/Google variables to `.env.example`, private local Google Cloud setup instructions in `README.md`, and fixture-backed automated authorization tests (`pnpm test:auth`).
+  - Fixed stale homepage rendering after Admin Studio saves by removing the per-bundle in-memory `memoryCache` from `lib/portfolio-service.ts` and calling `revalidatePath("/")` / `revalidatePath("/admin")` on successful saves in `app/api/portfolio/route.ts`.
+  - Verified: `pnpm test:auth` (11/11), `pnpm test:import` (18/18), `pnpm run lint` (0 errors), `pnpm exec tsc --noEmit` (0 errors), `pnpm run build` (Turbopack succeeded), and live HTTP checks confirming fail-closed `/admin` redirect, `/admin/login` lock state, forged-cookie `POST /api/portfolio` `403` denial, `404` on retired `/api/admin/auth/session`, and immediate homepage refresh after disk updates without restarting the server.
+  - Live local Google sign-in confirmed working by owner; remaining manual checks (non-owner Google denial, logout) stay open until confirmed. Neon and deployment were not touched; no commit or push performed.
 
 - **2026-12-20 (Card 02: development Project import verified)**
   - Verified `aldenderf-portfolio/development/neondb` through the Neon management API. A read-only precheck found zero ID or slug collisions.
