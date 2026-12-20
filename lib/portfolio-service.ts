@@ -2,51 +2,54 @@ import fs from "fs";
 import path from "path";
 import { PortfolioData, initialPortfolioData } from "@/data/portfolio";
 
-const DATA_FILE_PATH = path.join(process.cwd(), "data", "portfolio-store.json");
+const DEFAULT_DATA_FILE_PATH = path.join(
+  process.cwd(),
+  "data",
+  "portfolio-store.json"
+);
 
-// In-memory fallback cache for fast performance during dev runtime
-let memoryCache: PortfolioData | null = null;
-
-export function getPortfolioData(): PortfolioData {
-  if (memoryCache) {
-    return memoryCache;
-  }
-
-  try {
-    if (fs.existsSync(DATA_FILE_PATH)) {
-      const rawData = fs.readFileSync(DATA_FILE_PATH, "utf-8");
-      const parsed = JSON.parse(rawData) as PortfolioData;
-      memoryCache = {
-        ...initialPortfolioData,
-        ...parsed,
-        profile: { ...initialPortfolioData.profile, ...(parsed.profile || {}) },
-        projects: parsed.projects || initialPortfolioData.projects,
-        experience: parsed.experience || initialPortfolioData.experience,
-        skills: parsed.skills || initialPortfolioData.skills,
-        certifications: parsed.certifications || initialPortfolioData.certifications,
-        channels: parsed.channels || initialPortfolioData.channels,
-      };
-      return memoryCache;
-    }
-  } catch (error) {
-    console.error("Error reading portfolio-store.json, using initial data:", error);
-  }
-
-  memoryCache = initialPortfolioData;
-  return memoryCache;
+function mergePortfolioData(parsed: Partial<PortfolioData>): PortfolioData {
+  return {
+    ...initialPortfolioData,
+    ...parsed,
+    profile: { ...initialPortfolioData.profile, ...(parsed.profile || {}) },
+    projects: parsed.projects || initialPortfolioData.projects,
+    experience: parsed.experience || initialPortfolioData.experience,
+    skills: parsed.skills || initialPortfolioData.skills,
+    certifications: parsed.certifications || initialPortfolioData.certifications,
+    channels: parsed.channels || initialPortfolioData.channels,
+  };
 }
 
-export function savePortfolioData(data: PortfolioData): boolean {
+export function getPortfolioData(
+  filePath: string = DEFAULT_DATA_FILE_PATH
+): PortfolioData {
   try {
-    memoryCache = data;
-    const dataDir = path.join(process.cwd(), "data");
+    if (fs.existsSync(filePath)) {
+      const rawData = fs.readFileSync(filePath, "utf-8");
+      const parsed = JSON.parse(rawData) as Partial<PortfolioData>;
+      return mergePortfolioData(parsed);
+    }
+  } catch (error) {
+    console.error("Error reading portfolio store, using initial data:", error);
+  }
+
+  return initialPortfolioData;
+}
+
+export function savePortfolioData(
+  data: PortfolioData,
+  filePath: string = DEFAULT_DATA_FILE_PATH
+): boolean {
+  try {
+    const dataDir = path.dirname(filePath);
     if (!fs.existsSync(dataDir)) {
       fs.mkdirSync(dataDir, { recursive: true });
     }
-    fs.writeFileSync(DATA_FILE_PATH, JSON.stringify(data, null, 2), "utf-8");
+    fs.writeFileSync(filePath, JSON.stringify(data, null, 2), "utf-8");
     return true;
   } catch (error) {
-    console.error("Error saving portfolio-store.json:", error);
+    console.error("Error saving portfolio store:", error);
     return false;
   }
 }
