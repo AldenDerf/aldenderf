@@ -7,9 +7,14 @@ const globalForPrisma = globalThis as typeof globalThis & {
   portfolioPrisma?: PrismaClient;
 };
 
+export function usesNeon(): boolean {
+  return process.env.VERCEL_ENV === "production" ||
+    (process.env.NODE_ENV === "development" && process.env.PORTFOLIO_STORE === "neon");
+}
+
 // Deliberately lazy: importing this module never connects or requires secrets.
 export function getPrisma(): PrismaClient {
-  if (process.env.NODE_ENV !== "development" && process.env.PORTFOLIO_STORE !== "neon") {
+  if (process.env.NODE_ENV !== "development" && !usesNeon()) {
     throw new Error("Portfolio database access is disabled.");
   }
 

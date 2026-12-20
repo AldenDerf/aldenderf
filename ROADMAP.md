@@ -78,7 +78,7 @@ This document tracks the features, progress, and upcoming tasks of the **aldende
 ## 📈 Change Log & Progress Ledger
 All significant changes and feature updates vibe coded by the AI agent should be logged here:
 
-- **2026-12-20** Prepared opt-in Neon portfolio snapshot storage. Migration, integration checks and deployment pending.
+- **2026-12-20** Added Neon snapshot storage for Vercel production and opt-in local development. Verified a development rollback and created the production table via SQL. Live save check pending.
 
 - **2026-12-20 (Card 03: owner-only Google sign-in & save authorization — local implementation)**
   - Started `feat/admin-google-auth` from clean `main` (`2138937`).

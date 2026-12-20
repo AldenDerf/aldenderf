@@ -1,13 +1,13 @@
 import "server-only";
 import type { PortfolioData } from "@/data/portfolio";
 import * as disk from "@/lib/portfolio-service";
-import { getPrisma } from "@/lib/prisma";
+import { getPrisma, usesNeon } from "@/lib/prisma";
 import { validatePortfolioPayload } from "@/lib/portfolio-validation";
 
 const id = "homepage";
 
 export async function getPortfolioData(): Promise<PortfolioData> {
-  if (process.env.PORTFOLIO_STORE !== "neon") return disk.getPortfolioData();
+  if (!usesNeon()) return disk.getPortfolioData();
 
   const row = await getPrisma().portfolioSnapshot.findUnique({ where: { id } });
   if (!row) return disk.getPortfolioData();
@@ -18,7 +18,7 @@ export async function getPortfolioData(): Promise<PortfolioData> {
 }
 
 export async function savePortfolioData(data: PortfolioData): Promise<boolean> {
-  if (process.env.PORTFOLIO_STORE !== "neon") {
+  if (!usesNeon()) {
     return process.env.VERCEL ? false : disk.savePortfolioData(data);
   }
 

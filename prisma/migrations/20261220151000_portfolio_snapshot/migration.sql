@@ -1,1 +1,1 @@
-CREATE TABLE "PortfolioSnapshot" ("id" TEXT PRIMARY KEY, "payload" JSONB NOT NULL);
+CREATE TABLE IF NOT EXISTS "PortfolioSnapshot" ("id" TEXT PRIMARY KEY, "payload" JSONB NOT NULL);
