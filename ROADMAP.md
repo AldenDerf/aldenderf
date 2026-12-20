@@ -5,8 +5,8 @@ This document tracks the features, progress, and upcoming tasks of the **aldende
 ---
 
 ## 🚀 Current Project Status
-- **Last Updated**: December 17, 2026
-- **Current Phase**: Phase 2: Initial Project migration verified on Neon development (Card 02 remains in progress)
+- **Last Updated**: December 20, 2026
+- **Current Phase**: Phase 2: Project import verified on Neon development (Card 02 remains in progress)
 
 ---
 
@@ -30,7 +30,7 @@ This document tracks the features, progress, and upcoming tasks of the **aldende
 - [x] Obtain direct owner approval and apply/test the initial Project migration on the verified development branch; migration status, checksum, schema parity and read-only Prisma queries passed (December 15, 2026).
 - [x] Add and test an offline-only Project import planner with deterministic mapping, source validation and ID/slug collision reporting; no database access or write mode.
 - [x] Implement the repeatable development Project importer and verify target checks, no-ops and rollback with mocked metadata and in-memory transactions.
-- [ ] Run the separately approved import on verified Neon development and validate the resulting rows and repeat behavior.
+- [x] Import the three DRAFT projects into verified Neon development, verify the persisted rows, and confirm a repeat import is a no-op.
 - [ ] Design remaining portfolio models and the future blog `Post` model (id, title, slug, rich-text content, description, category, optional cover image, publication state and timestamps).
 - [ ] Complete the remaining Card 02 production/preview environment setup and parity checks as separately approved work.
 
@@ -77,13 +77,18 @@ This document tracks the features, progress, and upcoming tasks of the **aldende
 ## 📈 Change Log & Progress Ledger
 All significant changes and feature updates vibe coded by the AI agent should be logged here:
 
+- **2026-12-20 (Card 02: development Project import verified)**
+  - Verified `aldenderf-portfolio/development/neondb` through the Neon management API. A read-only precheck found zero ID or slug collisions.
+  - Imported `mva-2026`, `bghweb`, and `learn` as `DRAFT` with sort orders 0, 1, and 2. Read-only verification confirmed the persisted IDs, slugs, status, order, and every mapped field matched the source.
+  - Repeated the guarded import. It created 0 rows and reported all 3 unchanged. The final read-only check confirmed the same rows and values.
+
 - **2026-12-17 (Card 02: development Project importer prepared)**:
   - Started `codex/portfolio-project-import` from clean main `bbe3260`, matching `origin/main`. The earlier read-only development collision check found no matches for the three candidate IDs or slugs.
   - Added `pnpm db:import:projects` with the existing offline planner as the default and an explicit apply mode for the repository JSON. Apply requires a live management API match for the authorized Neon development branch, direct compute and database before opening the connection.
   - Apply checks both unique keys in a serializable transaction, skips identical mapped rows, and rejects collisions or differences before batch insertion. Insert errors or an unexpected inserted count reject the transaction.
   - The actual offline CLI planned `mva-2026`, `bghweb` and `learn` in order as DRAFT. All 17 tests, lint and production build passed. Apply tests used mocked management metadata and in-memory transactions to cover repeated application, conflicts, rollback, invalid source and wrong targets.
   - Review added a CLI startup test using the `tsx` launcher with blocked networking and a mocked metadata rejection. All 18 tests, lint, local TypeScript checking and the offline dry run passed.
-  - Live management API and database apply remain unverified. A separately approved development import and row verification are still pending.
+  - Live management API and database apply verification were pending when the importer was prepared.
 
 - **2026-12-15 (Card 02: offline Project import planning)**:
   - Created `codex/portfolio-project-import-plan` from clean main `0af1b85`, matching freshly fetched `origin/main`.
